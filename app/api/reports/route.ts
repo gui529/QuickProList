@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server'
 import { AuthError, requireAdmin } from '@/lib/auth'
 import { getBusinessReports } from '@/lib/reports'
+import { getSearchEventCounts, type SearchEventCounts } from '@/lib/search-events'
+
+export type { SearchEventCounts }
 
 export type { BusinessReport } from '@/lib/reports'
 
@@ -20,8 +23,8 @@ export async function GET() {
   const denied = await gate()
   if (denied) return denied
   try {
-    const reports = await getBusinessReports()
-    return NextResponse.json({ reports })
+    const [reports, searchStats] = await Promise.all([getBusinessReports(), getSearchEventCounts()])
+    return NextResponse.json({ reports, searchStats })
   } catch (err) {
     console.error('reports failed:', err)
     return NextResponse.json({ error: 'Failed to load reports' }, { status: 500 })

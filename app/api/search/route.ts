@@ -4,6 +4,7 @@ import { getMergedResults } from '@/lib/search'
 import { NOT_OPEN_MESSAGE, formatTown, resolveOpenTown } from '@/lib/open-towns'
 import { checkRateLimit, getClientIp, rateLimitResponse, searchRateLimitMax } from '@/lib/rate-limit'
 import { toPublicBusiness } from '@/lib/public-business'
+import { logSearchEvent } from '@/lib/search-events'
 
 export async function GET(req: NextRequest) {
   const ip = getClientIp(req)
@@ -35,6 +36,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const businesses = await getMergedResults(where, category, { highlightId: highlight })
+    void logSearchEvent({ location: town.slug, category, businesses })
     return NextResponse.json({ businesses: businesses.map(toPublicBusiness) })
   } catch (err) {
     console.error(err)

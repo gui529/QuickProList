@@ -1,10 +1,12 @@
 import { NextRequest } from 'next/server'
 import { describe, expect, it, beforeEach, vi } from 'vitest'
 
-const { getMergedResults } = vi.hoisted(() => ({
+const { getMergedResults, logSearchEvent } = vi.hoisted(() => ({
   getMergedResults: vi.fn(),
+  logSearchEvent: vi.fn().mockResolvedValue(undefined),
 }))
 vi.mock('@/lib/search', () => ({ getMergedResults }))
+vi.mock('@/lib/search-events', () => ({ logSearchEvent }))
 
 import { GET } from './route'
 
@@ -19,6 +21,7 @@ function get(query: string): NextRequest {
 describe('GET /api/search open area', () => {
   beforeEach(() => {
     getMergedResults.mockReset().mockResolvedValue([])
+    logSearchEvent.mockClear()
   })
 
   it.each(['Acworth', 'Kennesaw', 'Marietta', 'Woodstock', 'Marietta, GA', 'Smyrna', 'Canton', 'Fair Oaks, GA', 'Atlanta', 'Atlanta, GA'])(
@@ -28,6 +31,7 @@ describe('GET /api/search open area', () => {
 
       expect(res.status).toBe(200)
       expect(getMergedResults).toHaveBeenCalledTimes(1)
+      expect(logSearchEvent).toHaveBeenCalledTimes(1)
     }
   )
 
@@ -39,6 +43,20 @@ describe('GET /api/search open area', () => {
     expect(body.error).toMatch(/not open there yet/i)
     expect(body.businesses).toBeUndefined()
     expect(getMergedResults).not.toHaveBeenCalled()
+    expect(logSearchEvent).not.toHaveBeenCalled()
+  })
+
+  it('logs one search event after a successful search', async () => {
+    const businesses = [{ id: '00000000-0000-4000-8000-000000000099', name: 'Acme' }]
+    getMergedResults.mockResolvedValue(businesses)
+
+    await GET(get('category=plumbing&location=Marietta'))
+
+    expect(logSearchEvent).toHaveBeenCalledWith({
+      location: 'marietta',
+      category: 'plumbing',
+      businesses,
+    })
   })
 
   it('omits private fields from results', async () => {
@@ -97,5 +115,6 @@ describe('GET /api/search open area', () => {
 
     expect(res.status).toBe(502)
     expect(body).toEqual({ error: 'Failed to fetch results' })
+    expect(logSearchEvent).not.toHaveBeenCalled()
   })
 })
