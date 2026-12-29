@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { formatCategoryLabel, formatCityLabel } from '@/lib/display'
 import type { BusinessReport } from '@/lib/reports'
+import type { SearchEventCounts } from '@/lib/search-events'
 import { isInvitationExpired, type EnrollmentInvitation } from '@/lib/invitations'
 import PaidProsTab from '@/components/PaidProsTab'
 
@@ -125,6 +126,7 @@ function SectionButton({ active, onClick, children }: { active: boolean; onClick
 
 function BusinessReports() {
   const [reports, setReports] = useState<BusinessReport[]>([])
+  const [searchStats, setSearchStats] = useState<SearchEventCounts | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [expandedId, setExpandedId] = useState<string | null>(null)
@@ -142,6 +144,7 @@ function BusinessReports() {
           setError(data.error ?? 'Failed to load')
         } else {
           setReports(data.reports)
+          setSearchStats(data.searchStats ?? null)
         }
       })
       .finally(() => setLoading(false))
@@ -156,6 +159,23 @@ function BusinessReports() {
 
   return (
     <div className="flex flex-col gap-4">
+      {searchStats && (
+        <div className="flex gap-4 flex-wrap">
+          <div className="bg-white rounded-xl ring-1 ring-slate-200 px-4 py-3">
+            <p className="text-xs text-slate-500 font-medium">Searches (7d)</p>
+            <p className="text-2xl font-bold text-slate-900">{searchStats.last7Days.toLocaleString()}</p>
+          </div>
+          <div className="bg-white rounded-xl ring-1 ring-slate-200 px-4 py-3">
+            <p className="text-xs text-slate-500 font-medium">Searches (30d)</p>
+            <p className="text-2xl font-bold text-slate-900">{searchStats.last30Days.toLocaleString()}</p>
+          </div>
+          <div className="bg-white rounded-xl ring-1 ring-slate-200 px-4 py-3">
+            <p className="text-xs text-slate-500 font-medium">Searches (all time)</p>
+            <p className="text-2xl font-bold text-slate-900">{searchStats.allTime.toLocaleString()}</p>
+          </div>
+        </div>
+      )}
+
       {reports.length > 0 && (
         <div className="flex gap-4 flex-wrap">
           <div className="bg-white rounded-xl ring-1 ring-slate-200 px-4 py-3">
