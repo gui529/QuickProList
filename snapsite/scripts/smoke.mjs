@@ -2,23 +2,9 @@
 import assert from 'node:assert/strict'
 import handler from '../src/server.mjs'
 import { readSource } from './files.mjs'
+import { createMemoryDb } from './memory-db.mjs'
 
-const sites = new Map()
-const q = async (sql, params = []) => {
-  if (sql.startsWith('select body from app')) return [{ body: readSource(params[0]) }]
-  if (sql.startsWith('select data from sites')) {
-    return sites.has(params[0]) ? [{ data: sites.get(params[0]).data }] : []
-  }
-  if (sql.startsWith('select count(*)')) {
-    const mine = [...sites.values()].filter((s) => s.ip === params[0]).length
-    return [{ mine, total: sites.size }]
-  }
-  if (sql.startsWith('insert into sites')) {
-    sites.set(params[0], { data: JSON.parse(params[1]), ip: params[2] })
-    return []
-  }
-  throw new Error(`Unexpected query: ${sql}`)
-}
+const q = createMemoryDb()
 
 const get = (path) => handler(new Request(`http://localhost${path}`), q)
 const publish = (body) =>

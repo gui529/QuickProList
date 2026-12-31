@@ -1,35 +1,61 @@
 # Snap Site Builder
 
-A three-step website builder. Someone photographs or uploads a logo, picks colors taken from that image, adds their business details, and publishes a one-page site or downloads it as an HTML file.
+"Snap your logo. We build your website."
 
-This folder is a separate project. It shares no code or database with QuickProList.
+SnapSite is a mobile-first, three-step website builder for small businesses:
 
-## How it runs
+1. **Add a logo.** Take a photo of a logo, sign, business card, menu, or cup, upload an image, or choose "I don't have a logo".
+2. **Name it and pick a look.** Enter the business name, choose one of three color schemes taken from the image, and keep the photo or pick a generated initials logo.
+3. **Finish the site.** Add a headline, description, phone, address, and hours while watching a live preview. Then publish it to a shareable link or download it as a single `index.html` file.
 
-The live app is a Neon Function named `snapsite` in the Neon project of the same name. The function loads the app's code from the `app` table in that project's database:
+Each generated site is one page with a header, a colored hero with a call button, cards for About us, Hours, and Contact, and a footer.
 
-| `app.name` | File | Purpose |
-| --- | --- | --- |
-| `html` | `src/index.html` | Builder page, color extraction, and generated logos |
-| `render` | `src/render.js` | Builds the one-page site for the preview and published pages |
-| `server` | `src/server.mjs` | Routes for `/`, `/render.js`, `/s/<slug>`, and `POST /api/publish` |
+## Status
 
-`schema.sql` describes the two tables. Published sites stay in the database.
+Working prototype, live on Neon since December 22, 2026. It has no accounts, payments, or custom domain, and published sites can't be edited or deleted from the app. See [docs/HISTORY.md](docs/HISTORY.md) for what has been done and [docs/ROADMAP.md](docs/ROADMAP.md) for known gaps.
 
-The deployed function's own code could not be downloaded from Neon, so it is not included here. It loads the `server` row as an ES module and calls its default export as `(request, query)`, where `query(sql, params)` resolves to an array of rows.
+## Documentation
 
-## Check a change
+| File | Read it for |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Rules and workflow for agents working on SnapSite |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the code, data, and hosting fit together |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Where it is hosted, how to release, roll back, and troubleshoot |
+| [docs/HISTORY.md](docs/HISTORY.md) | Timeline of the work so far |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Known limitations and suggested next steps |
 
-```bash
-node snapsite/scripts/smoke.mjs
+## Layout
+
+```text
+snapsite/
+  src/index.html          Builder page: markup, styles, and browser logic
+  src/render.js           Builds the one-page site (shared by browser and server)
+  src/server.mjs          Request handler for pages and publishing
+  schema.sql              Database tables
+  scripts/dev.mjs         Local server with in-memory storage
+  scripts/smoke.mjs       Smoke test for the server and renderer
+  scripts/build-sql.mjs   Prints the SQL that loads src/ into the database
+  scripts/files.mjs       Maps src/ files to database rows
+  scripts/memory-db.mjs   In-memory database used by dev and smoke
+  docs/                   Project documentation
 ```
 
-It runs on Node.js 24, the same version the live app uses, with no packages to install.
+## Run it locally
 
-## Update the live app
-
-Committing here does not change the live app. To apply edits, generate the SQL and run it against the SnapSite database:
+You need Node.js 24. There are no packages to install and no build step.
 
 ```bash
-node snapsite/scripts/build-sql.mjs > /tmp/snapsite.sql
+cd snapsite
+node scripts/dev.mjs     # http://localhost:4100 (set SNAPSITE_PORT to change)
+node scripts/smoke.mjs   # prints "SnapSite smoke test passed"
 ```
+
+The local server picks up edits in `src/` on the next request. Sites published locally are kept in memory and disappear when the server stops.
+
+## Releasing
+
+Pushing to GitHub does not update the live app. The live app reads its code from its database, so a release means writing `src/` into that database. Follow [docs/OPERATIONS.md](docs/OPERATIONS.md).
+
+## Relationship to QuickProList
+
+This folder sits inside the QuickProList repository for safekeeping. SnapSite is a separate project with its own hosting and database, and it shares no code with QuickProList.
