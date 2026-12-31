@@ -14,8 +14,6 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Local Claude Code git worktrees (not part of the app)
     ".claude/worktrees/**",
-    // Separate project kept in this repo (not part of the app)
-    "snapsite/**",
   ]),
 ]);
 

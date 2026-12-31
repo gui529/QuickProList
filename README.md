@@ -169,8 +169,3 @@ Performance digests are skipped unless `PRO_DASHBOARD_ENABLED=true` (we keep it 
 
 See `CLAUDE.md` for the full architecture notes (data flow, key files,
 curation model, and the `localStorage` schema for starred favorites).
-
-## Snap Site Builder
-
-`snapsite/` holds Snap Site Builder, a separate project with its own hosting
-and database. See [snapsite/README.md](snapsite/README.md).
